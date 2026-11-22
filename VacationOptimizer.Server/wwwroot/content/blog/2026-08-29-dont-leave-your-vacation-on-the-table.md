@@ -3,6 +3,7 @@ title: "Don't Leave Your Vacation on the Table"
 date: 2026-08-29
 author: "Team"
 slug: "dont-leave-your-vacation-on-the-table"
+category: science
 summary: "Almost half of American employees and a third of British workers leave paid vacation days unused every year. Here are three simple ways to make sure you use what you have earned."
 tags: [vacation, pto, bridge-days, vacation-planning, well-being]
 content: |

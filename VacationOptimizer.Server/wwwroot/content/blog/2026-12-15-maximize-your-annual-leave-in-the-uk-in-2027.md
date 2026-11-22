@@ -3,6 +3,9 @@ title: "Maximize Your Annual Leave in the UK in 2027"
 date: 2026-12-15
 author: "Team"
 slug: "maximize-your-annual-leave-in-the-uk-in-2027"
+category: country-guide
+countryCode: GB
+featured: true
 summary: "England & Wales, Scotland, and Northern Ireland bank holidays in 2027 set up a 10-day Easter break and a 10-day Christmas reset. Here's how to stretch 20 bookable days into 46 days off."
 tags: [uk, england-wales, scotland, northern-ireland, vacation-planning, pto, bank-holidays, annual-leave]
 content: |

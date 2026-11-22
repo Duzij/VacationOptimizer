@@ -3,6 +3,8 @@ title: "India 2027: Stretch One Day of Leave Into a Whole Week"
 date: 2026-09-11
 author: "Team"
 slug: "maximize-your-pto-in-india-in-2027"
+category: country-guide
+countryCode: IN
 summary: "If you work in India, 2027 is a generous year — if you know which state holidays to sit next to. Here is how Punjab, Bengal, Kerala, Assam, Tamil Nadu and Goa workers can turn a couple of earned-leave days into proper breaks."
 tags: [india, earned-leave, pto, bridge-days, public-holidays, 2027, vacation-planning]
 content: |

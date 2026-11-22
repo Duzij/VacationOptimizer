@@ -3,6 +3,7 @@ title: "What Is the Best PTO Planner? I Tested 6 PTO Optimizers"
 date: 2026-11-06
 author: "Ana"
 slug: "best-pto-planner-tested-6-pto-optimizers"
+category: review
 summary: "I tested six PTO planners with 25 vacation days in 2027, checking their Barcelona holiday data, customization, coverage, sharing, and calendar exports."
 tags: [pto, vacation-planning, public-holidays, reviews, Barcelona, 2027]
 content: |

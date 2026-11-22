@@ -3,6 +3,8 @@ title: "How to Maximize Your Holidays in Australia in 2027"
 date: 2026-08-29
 author: "Team"
 slug: "how-to-maximize-your-holidays-in-australia-in-2027"
+category: country-guide
+countryCode: AU
 summary: "Six national public holidays, plus extra state days in NSW and 13 in Victoria — here's how to bridge Australia's 2027 calendar into longer breaks, staycation included."
 tags: [australia, vacation-planning, pto, public-holidays, staycation]
 content: |

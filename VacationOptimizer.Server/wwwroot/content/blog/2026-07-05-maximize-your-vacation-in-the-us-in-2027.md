@@ -3,6 +3,8 @@ title: "2027 US Federal Holidays & PTO Planner"
 date: 2026-07-05
 author: "Team"
 slug: "maximize-your-vacation-in-the-us-in-2027"
+category: country-guide
+countryCode: US
 summary: "All 11 US federal holidays in 2027 — and how to turn 11 PTO days into 46 days off. Free planner, no sign-up."
 tags: [us, federal-holidays, public-holidays, vacation-planning, pto, long-weekends]
 content: |

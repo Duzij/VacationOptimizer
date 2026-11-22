@@ -3,6 +3,8 @@ title: "Plan 2027 PTO Around Your German Federal State"
 date: 2026-11-04
 author: "Team"
 slug: "germany-holiday-planner"
+category: country-guide
+countryCode: DE
 summary: "Germany now has state-specific vacation planning, with curated national and regional public holidays for year 2027 for all 16 federal states."
 tags: [feature, germany, pto, public-holidays, 2027, vacation-planning]
 content: |

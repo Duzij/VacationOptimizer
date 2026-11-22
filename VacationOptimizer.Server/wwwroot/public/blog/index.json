@@ -17,7 +17,12 @@
         "bank-holidays",
         "annual-leave"
       ],
-      "wordCount": 660
+      "category": "country-guide",
+      "countryCode": "GB",
+      "featured": true,
+      "wordCount": 660,
+      "readingMinutes": 3,
+      "countryName": "United Kingdom"
     },
     {
       "title": "How to Maximize Vacation Days in France in 2027 (The Ponts Guide)",
@@ -35,7 +40,12 @@
         "bridge-days",
         "public-holidays"
       ],
-      "wordCount": 1405
+      "category": "country-guide",
+      "countryCode": "FR",
+      "featured": false,
+      "wordCount": 1405,
+      "readingMinutes": 6,
+      "countryName": "France"
     },
     {
       "title": "What Is the Best PTO Planner? I Tested 6 PTO Optimizers",
@@ -52,7 +62,10 @@
         "Barcelona",
         "2027"
       ],
-      "wordCount": 2006
+      "category": "review",
+      "featured": false,
+      "wordCount": 2006,
+      "readingMinutes": 9
     },
     {
       "title": "Plan 2027 PTO Around Your German Federal State",
@@ -69,7 +82,12 @@
         "2027",
         "vacation-planning"
       ],
-      "wordCount": 208
+      "category": "country-guide",
+      "countryCode": "DE",
+      "featured": false,
+      "wordCount": 208,
+      "readingMinutes": 1,
+      "countryName": "Germany"
     },
     {
       "title": "Plan Canadian PTO Around Your Province or Territory",
@@ -86,7 +104,12 @@
         "2027",
         "vacation-planning"
       ],
-      "wordCount": 239
+      "category": "country-guide",
+      "countryCode": "CA",
+      "featured": false,
+      "wordCount": 239,
+      "readingMinutes": 1,
+      "countryName": "Canada"
     },
     {
       "title": "Better Vacation Plans: Use Your Allowance and See the Best Option First",
@@ -100,7 +123,10 @@
         "vacation-planning",
         "pto"
       ],
-      "wordCount": 310
+      "category": "feature",
+      "featured": false,
+      "wordCount": 310,
+      "readingMinutes": 1
     },
     {
       "title": "The best time to start booking your cruise for next year (Especially if you're based in the US)",
@@ -116,7 +142,12 @@
         "pto",
         "caribbean"
       ],
-      "wordCount": 463
+      "category": "travel",
+      "countryCode": "US",
+      "featured": false,
+      "wordCount": 463,
+      "readingMinutes": 2,
+      "countryName": "United States"
     },
     {
       "title": "Plan Your Vacation Year, Your Way",
@@ -130,7 +161,10 @@
         "vacation-planning",
         "pto"
       ],
-      "wordCount": 260
+      "category": "feature",
+      "featured": false,
+      "wordCount": 260,
+      "readingMinutes": 1
     },
     {
       "title": "India 2027: Stretch One Day of Leave Into a Whole Week",
@@ -148,7 +182,12 @@
         "2027",
         "vacation-planning"
       ],
-      "wordCount": 633
+      "category": "country-guide",
+      "countryCode": "IN",
+      "featured": false,
+      "wordCount": 633,
+      "readingMinutes": 3,
+      "countryName": "India"
     },
     {
       "title": "Don't Leave Your Vacation on the Table",
@@ -164,7 +203,10 @@
         "vacation-planning",
         "well-being"
       ],
-      "wordCount": 474
+      "category": "science",
+      "featured": false,
+      "wordCount": 474,
+      "readingMinutes": 2
     },
     {
       "title": "How to Maximize Your Holidays in Australia in 2027",
@@ -180,7 +222,12 @@
         "public-holidays",
         "staycation"
       ],
-      "wordCount": 899
+      "category": "country-guide",
+      "countryCode": "AU",
+      "featured": false,
+      "wordCount": 899,
+      "readingMinutes": 4,
+      "countryName": "Australia"
     },
     {
       "title": "Maximize Your PTO in the Netherlands in 2027",
@@ -196,7 +243,12 @@
         "bridge-days",
         "public-holidays"
       ],
-      "wordCount": 653
+      "category": "country-guide",
+      "countryCode": "NL",
+      "featured": false,
+      "wordCount": 653,
+      "readingMinutes": 3,
+      "countryName": "Netherlands"
     },
     {
       "title": "See Your Country's Vacation Potential at a Glance",
@@ -210,7 +262,10 @@
         "vacation-planning",
         "pto"
       ],
-      "wordCount": 610
+      "category": "feature",
+      "featured": false,
+      "wordCount": 610,
+      "readingMinutes": 3
     },
     {
       "title": "Save Days for Later: Monthly Vacation Caps",
@@ -224,7 +279,10 @@
         "vacation-planning",
         "pto"
       ],
-      "wordCount": 441
+      "category": "feature",
+      "featured": false,
+      "wordCount": 441,
+      "readingMinutes": 2
     },
     {
       "title": "Indonesia: Public Holidays vs. Collective Leave",
@@ -240,7 +298,12 @@
         "public-holidays",
         "collective-leave"
       ],
-      "wordCount": 448
+      "category": "country-guide",
+      "countryCode": "ID",
+      "featured": false,
+      "wordCount": 448,
+      "readingMinutes": 2,
+      "countryName": "Indonesia"
     },
     {
       "title": "Maximize Your PTO in Spain in 2027",
@@ -256,7 +319,12 @@
         "public-holidays",
         "long-weekends"
       ],
-      "wordCount": 749
+      "category": "country-guide",
+      "countryCode": "ES",
+      "featured": false,
+      "wordCount": 749,
+      "readingMinutes": 3,
+      "countryName": "Spain"
     },
     {
       "title": "Why Taking Vacation Could Save You Money",
@@ -272,7 +340,10 @@
         "well-being",
         "productivity"
       ],
-      "wordCount": 375
+      "category": "science",
+      "featured": false,
+      "wordCount": 375,
+      "readingMinutes": 2
     },
     {
       "title": "2027 US Federal Holidays & PTO Planner",
@@ -289,7 +360,12 @@
         "pto",
         "long-weekends"
       ],
-      "wordCount": 830
+      "category": "country-guide",
+      "countryCode": "US",
+      "featured": false,
+      "wordCount": 830,
+      "readingMinutes": 4,
+      "countryName": "United States"
     }
   ]
 }

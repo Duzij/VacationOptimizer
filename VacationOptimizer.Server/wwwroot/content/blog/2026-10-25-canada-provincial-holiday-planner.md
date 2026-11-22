@@ -3,6 +3,8 @@ title: "Plan Canadian PTO Around Your Province or Territory"
 date: 2026-10-25
 author: "Team"
 slug: "canada-holiday-planner"
+category: country-guide
+countryCode: CA
 summary: "Canada has province- and territory-specific vacation planning, with curated 2027 holidays for all 13 provinces and territories."
 tags: [feature, canada, pto, public-holidays, 2027, vacation-planning]
 content: |

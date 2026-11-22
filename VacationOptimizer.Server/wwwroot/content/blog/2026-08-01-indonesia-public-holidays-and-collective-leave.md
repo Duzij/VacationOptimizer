@@ -3,6 +3,8 @@ title: "Indonesia: Public Holidays vs. Collective Leave"
 date: 2026-08-01
 author: "Team"
 slug: "indonesia-public-holidays-and-collective-leave"
+category: country-guide
+countryCode: ID
 summary: "Indonesia's calendar has two different kinds of days off: national public holidays and cuti bersama, or collective leave. Here is why the distinction matters when planning time away from work."
 tags: [indonesia, vacation-planning, pto, public-holidays, collective-leave]
 content: |

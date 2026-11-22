@@ -28,6 +28,9 @@
   --site-shell-cookie-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.18);
   --site-shell-footer-muted: color-mix(in srgb, var(--color-text-muted) 60%, var(--site-shell-transparent));
   --site-shell-blog-card-background: color-mix(in srgb, var(--color-surface) 72%, var(--site-shell-transparent));
+  /* Intentionally not overridden in .dark: the "New" badge stays teal in both themes. */
+  --site-shell-new-badge-background: #0f7b83;
+  --site-shell-new-badge-text: #ffffff;
   --site-shell-danger-text: #ffffff;
   --site-shell-danger-background: #ef4444;
   --site-shell-danger-hover: #dc2626;

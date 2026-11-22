@@ -3,6 +3,8 @@ title: "Maximize Your PTO in the Netherlands in 2027"
 date: 2026-08-29
 author: "Team"
 slug: "maximize-your-pto-in-the-netherlands-in-2027"
+category: country-guide
+countryCode: NL
 summary: "The Netherlands' 2027 calendar has two great bridge opportunities, around King's Day and the May holidays. Take just two PTO days and turn them into nine days off."
 tags: [netherlands, vacation-planning, pto, bridge-days, public-holidays]
 content: |

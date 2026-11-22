@@ -3,6 +3,8 @@ title: "The best time to start booking your cruise for next year (Especially if 
 date: 2026-10-05
 author: "Team"
 slug: "best-time-to-book-your-cruise-for-next-year"
+category: travel
+countryCode: US
 summary: "Americans take more cruises than anyone else. If you are based in the US, now is the window to book next year's sailing — and to stretch your PTO around federal holidays."
 tags: [us, cruise, vacation-planning, pto, caribbean]
 content: |

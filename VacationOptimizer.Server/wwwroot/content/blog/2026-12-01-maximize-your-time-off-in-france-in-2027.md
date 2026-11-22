@@ -3,6 +3,8 @@ title: "How to Maximize Vacation Days in France in 2027 (The Ponts Guide)"
 date: 2026-12-01
 author: "Team"
 slug: "maximize-your-time-off-in-france-in-2027"
+category: country-guide
+countryCode: FR
 summary: "France's 2027 calendar turns five well-chosen PTO days into 13 days off. Here are the May ponts, the November bridge, and the Christmas reset worth booking now."
 tags: [france, vacation-planning, pto, jours-feries, ponts, bridge-days, public-holidays]
 content: |

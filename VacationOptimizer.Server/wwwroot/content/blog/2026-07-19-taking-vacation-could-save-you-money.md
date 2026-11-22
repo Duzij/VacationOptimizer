@@ -3,6 +3,7 @@ title: "Why Taking Vacation Could Save You Money"
 date: 2026-07-19
 author: "Team"
 slug: "why-taking-vacation-could-save-you-money"
+category: science
 summary: "Research suggests that taking regular vacations can improve mental and physical health while potentially reducing long-term healthcare costs."
 tags: [vacation, mental-health, pto, well-being, productivity]
 content: |

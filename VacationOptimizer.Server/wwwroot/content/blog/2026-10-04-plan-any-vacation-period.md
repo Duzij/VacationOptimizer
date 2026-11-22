@@ -3,6 +3,7 @@ title: "Plan Your Vacation Year, Your Way"
 date: 2026-10-04
 author: "Team"
 slug: "plan-any-vacation-period"
+category: feature
 summary: "The vacation planner can now optimize a planning year that begins in any month and crosses into the next calendar year when needed."
 tags: [feature, vacation-planning, pto]
 content: |

@@ -11,6 +11,7 @@ const isDev = process.env.npm_lifecycle_event === "predev" || process.env.NODE_E
 const sourceDir = path.join(projectRoot, "content", "blog");
 const outputDir = path.join(projectRoot, "public", "blog");
 const distOutputDir = path.join(projectRoot, "dist", "blog");
+const flagSourceDir = path.join(projectRoot, "node_modules", "flag-icons", "flags", "4x3");
 const indexHtmlPath = path.join(projectRoot, "index.html");
 const siteDataPath = path.join(projectRoot, "src", "site-shell-data.json");
 const footerHtmlPath = path.join(projectRoot, "src", "content", "footer.html");
@@ -48,7 +49,22 @@ const markdown = new MarkdownIt({
   typographer: true,
 });
 
-const SR_ONLY_STYLE = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
+const CATEGORY_LABELS = {
+  "country-guide": "Country guide",
+  guide: "Guide",
+  feature: "Feature",
+  science: "Science",
+  review: "Review",
+  travel: "Travel",
+};
+const NEW_POST_DAYS = 30;
+const WORDS_PER_MINUTE = 220;
+const INDEX_AD_AFTER_CARDS = 6;
+const INDEX_CTA_AFTER_CARDS = 14;
+const RSS_PATH = "/blog/feed.xml";
+const RSS_TITLE = "Long Vacation blog";
+
+const SR_ONLY_STYLE ="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
 
 await generateStaticBlog();
 
@@ -58,6 +74,7 @@ async function generateStaticBlog() {
   const blogAgentSummaryHtml = await fs.readFile(blogAgentSummaryPath, "utf8");
   const posts = await loadBlogPosts();
   validateBlogPosts(posts);
+  applyDerivedFields(posts);
   const englishPosts = posts.filter((post) => !post.translationOf && isEnglishLanguage(post.language));
   const appIndexHtml = await fs.readFile(indexHtmlPath, "utf8");
 
@@ -76,6 +93,8 @@ async function generateStaticBlog() {
     }, null, 2),
     "utf8",
   );
+  await fs.writeFile(path.join(outputDir, "feed.xml"), renderRssFeed(englishPosts), "utf8");
+  await copyCountryFlags(posts);
 
   const agentPageDir = path.join(outputDir, "fetch");
   await fs.mkdir(agentPageDir, { recursive: true });
@@ -111,6 +130,25 @@ async function generateStaticBlog() {
 
   // Mirror agent-discovery files into dist (Vite may skip dotfiles)
   await mirrorAgentFilesToDist(publicDir);
+}
+
+// Copy only the flags the blog references from the flag-icons package into /blog/flags/.
+async function copyCountryFlags(posts) {
+  const codes = new Set(posts.map((post) => post.countryCode).filter(Boolean));
+  const flagsOutputDir = path.join(outputDir, "flags");
+  await fs.mkdir(flagsOutputDir, { recursive: true });
+  for (const code of codes) {
+    const fileName = `${code.toLowerCase()}.svg`;
+    const sourcePath = path.join(flagSourceDir, fileName);
+    if (!(await pathExists(sourcePath))) {
+      throw new Error(`No flag found for countryCode "${code}" at ${sourcePath}.`);
+    }
+    await fs.copyFile(sourcePath, path.join(flagsOutputDir, fileName));
+  }
+}
+
+function flagPath(countryCode) {
+  return `/blog/flags/${countryCode.toLowerCase()}.svg`;
 }
 
 async function syncLlmsFiles(publicDir) {
@@ -151,7 +189,7 @@ async function generateSitemap(posts, publicDir) {
 
   const postEntries = posts.map((post) => ({
     loc: `${siteUrl}/blog/${encodeURIComponent(post.slug)}/`,
-    lastmod: post.date,
+    lastmod: post.updated ?? post.date,
     changefreq: "monthly",
     priority: "0.7",
   }));
@@ -217,9 +255,63 @@ async function loadBlogPostFromFile(fileName) {
     translationOf: optionalString(data.translationOf, "translationOf", fileName),
     summary: requireString(data.summary, "summary", fileName),
     tags: requireStringArray(data.tags, "tags", fileName),
+    category: normalizeCategory(data.category, fileName),
+    countryCode: normalizeCountryCode(data.countryCode, fileName),
+    featured: normalizeBoolean(data.featured, "featured", fileName),
+    updated: data.updated === undefined || data.updated === null || data.updated === ""
+      ? undefined
+      : normalizeDate(data.updated, fileName),
     wordCount: countWords(content),
     html,
   };
+}
+
+function normalizeCategory(value, fileName) {
+  const category = optionalString(value, "category", fileName);
+  if (category && !CATEGORY_LABELS[category]) {
+    throw new Error(`Blog post ${fileName} has unknown category "${category}". Use one of: ${Object.keys(CATEGORY_LABELS).join(", ")}.`);
+  }
+  return category;
+}
+
+function normalizeCountryCode(value, fileName) {
+  const code = optionalString(value, "countryCode", fileName)?.toUpperCase();
+  if (code && !/^[A-Z]{2}$/.test(code)) {
+    throw new Error(`Blog post ${fileName} must use a two-letter ISO country code for "countryCode".`);
+  }
+  return code;
+}
+
+function normalizeBoolean(value, fieldName, fileName) {
+  if (value === undefined || value === null) {
+    return false;
+  }
+  if (typeof value !== "boolean") {
+    throw new Error(`Blog post ${fileName} must provide true or false for "${fieldName}".`);
+  }
+  return value;
+}
+
+// Fill fields the templates rely on: translations inherit category/country from
+// their English source, and badges/reading time are derived once here.
+function applyDerivedFields(posts) {
+  const postsBySlug = new Map(posts.map((post) => [post.slug, post]));
+
+  for (const post of posts) {
+    const source = post.translationOf ? postsBySlug.get(post.translationOf) : undefined;
+    post.category ??= source?.category ?? "guide";
+    post.countryCode ??= source?.countryCode;
+    if (post.updated && post.updated < post.date) {
+      throw new Error(`Blog post ${post.slug} has "updated" (${post.updated}) before its date (${post.date}).`);
+    }
+
+    post.readingMinutes = Math.max(1, Math.round(post.wordCount / WORDS_PER_MINUTE));
+    post.countryName = post.countryCode ? getCountryName(post.countryCode) : undefined;
+  }
+}
+
+function getCountryName(countryCode) {
+  return new Intl.DisplayNames(["en"], { type: "region" }).of(countryCode) ?? countryCode;
 }
 
 function validateBlogPosts(posts) {
@@ -367,49 +459,192 @@ function insertAdBeforeFinalSection(html) {
   return `${html.slice(0, insertionIndex)}${renderAdUnit()}\n${html.slice(insertionIndex)}`;
 }
 
-function renderBlogIndexPage(posts, appIndexHtml, siteData, footerHtml) {
-  const adAfterPostIndex = Math.floor(posts.length / 2) - 1;
-  const cards = posts.map((post, index) => `
-    <article class="blog-card">
-      <div class="blog-meta">
+function postPath(post) {
+  return `/blog/${encodeURIComponent(post.slug)}/`;
+}
+
+function renderPostMeta(post) {
+  return `
         <time datetime="${escapeHtml(post.date)}">${escapeHtml(formatDate(post.date))}</time>
         <span aria-hidden="true">•</span>
         <span>${escapeHtml(post.author)}</span>
+        <span aria-hidden="true">•</span>
+        <span>${post.readingMinutes} min read</span>`;
+}
+
+function renderPostBadges(post) {
+  const badges = [];
+  if (post.countryCode) {
+    badges.push(`<span class="blog-badge blog-badge--country" title="${escapeHtml(post.countryName)}"><span aria-hidden="true">${escapeHtml(post.countryCode)}</span><span class="blog-sr-only">${escapeHtml(post.countryName)}</span></span>`);
+  }
+  badges.push(`<span class="blog-badge">${escapeHtml(CATEGORY_LABELS[post.category])}</span>`);
+  // Shown in the browser by the "New" badge script, based on the post date vs. today.
+  badges.push(`<span class="blog-badge blog-badge--new" data-new-since="${escapeHtml(post.date)}" hidden>New</span>`);
+  return `<div class="blog-badges">${badges.join("")}</div>`;
+}
+
+function renderPostCard(post) {
+  const searchText = [post.title, post.summary, post.countryName, CATEGORY_LABELS[post.category], ...post.tags]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  return `
+    <article class="blog-card" data-blog-card data-category="${escapeHtml(post.category)}" data-search="${escapeHtml(searchText)}">
+      ${renderPostBadges(post)}
+      <div class="blog-meta">${renderPostMeta(post)}
       </div>
       <div class="stack-sm">
         <h2 class="blog-card-title">
-          <a href="/blog/${encodeURIComponent(post.slug)}/">${escapeHtml(post.title)}</a>
+          <a href="${postPath(post)}">${escapeHtml(post.title)}</a>
         </h2>
         <p class="blog-summary">${escapeHtml(post.summary)}</p>
       </div>
-      <div class="blog-tags">${post.tags.map(renderTag).join("")}</div>
+      <div class="blog-tags">${post.tags.slice(0, 4).map(renderTag).join("")}</div>
       <div class="blog-toolbar">
-        <a class="action-btn action-btn-primary" href="/blog/${encodeURIComponent(post.slug)}/">
+        <a class="action-btn action-btn-primary" href="${postPath(post)}" aria-label="Read more: ${escapeHtml(post.title)}">
           Read more
           <span aria-hidden="true">→</span>
         </a>
       </div>
-    </article>
-    ${posts.length > 1 && index === adAfterPostIndex ? renderAdUnit() : ""}
-  `).join("").replace(/\n[ \t]+\n/g, "\n\n");
+    </article>`;
+}
+
+function renderFeaturedPost(post) {
+  const visualLabel = post.countryCode ?? CATEGORY_LABELS[post.category];
+  const visualCaption = post.countryName ?? "Long Vacation";
+
+  return `
+            <section class="blog-featured" aria-labelledby="featured-post-title">
+              <div class="blog-featured__visual" aria-hidden="true">
+                <span class="blog-featured__eyebrow" data-new-since="${escapeHtml(post.date)}" data-new-text="Latest guide">Featured guide</span>
+                <span class="blog-featured__label">${escapeHtml(visualLabel)}</span>
+                <span class="blog-featured__caption">${escapeHtml(visualCaption)}</span>
+              </div>
+              <div class="blog-featured__body stack-sm">
+                ${renderPostBadges(post)}
+                <div class="blog-meta">${renderPostMeta(post)}
+                </div>
+                <h2 class="blog-card-title" id="featured-post-title"><a href="${postPath(post)}">${escapeHtml(post.title)}</a></h2>
+                <p class="blog-summary">${escapeHtml(post.summary)}</p>
+                <div class="blog-toolbar">
+                  <a class="action-btn action-btn-primary" href="${postPath(post)}">Read the guide <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+            </section>`;
+}
+
+// One link per country: the newest country guide for each countryCode.
+function renderCountryBrowser(posts) {
+  const guidesByCountry = new Map();
+  for (const post of posts) {
+    if (post.category === "country-guide" && post.countryCode && !guidesByCountry.has(post.countryCode)) {
+      guidesByCountry.set(post.countryCode, post);
+    }
+  }
+  if (guidesByCountry.size === 0) {
+    return "";
+  }
+
+  const items = [...guidesByCountry.values()]
+    .sort((a, b) => a.countryName.localeCompare(b.countryName))
+    .map((post) => `
+                <li><a class="blog-country-link" href="${postPath(post)}" title="${escapeHtml(post.title)}" style="--blog-flag:url('${flagPath(post.countryCode)}')"><span class="blog-country-link__name">${escapeHtml(post.countryName)}</span></a></li>`)
+    .join("");
+
+  return `
+            <section class="blog-countries stack-sm" aria-labelledby="browse-by-country-title">
+              <h2 class="blog-section-title" id="browse-by-country-title">Browse by country</h2>
+              <ul class="blog-country-grid">${items}
+              </ul>
+            </section>`;
+}
+
+function renderPostFilters(posts) {
+  const counts = new Map();
+  for (const post of posts) {
+    counts.set(post.category, (counts.get(post.category) ?? 0) + 1);
+  }
+  const chips = [
+    { value: "all", label: "All", count: posts.length },
+    ...Object.keys(CATEGORY_LABELS)
+      .filter((category) => counts.has(category))
+      .map((category) => ({ value: category, label: CATEGORY_LABELS[category], count: counts.get(category) })),
+  ].map((chip) => `
+                  <button class="blog-filter-chip" type="button" data-filter="${chip.value}" aria-pressed="${chip.value === "all"}">${escapeHtml(chip.label)} <span class="blog-filter-chip__count">${chip.count}</span></button>`)
+    .join("");
+
+  // Hidden until the script below enables it, so no-JS visitors never see dead controls.
+  return `
+            <div class="blog-filters" data-blog-filters hidden>
+              <div class="blog-filters__row">
+                <div class="blog-filter-chips" role="group" aria-label="Filter guides by topic">${chips}
+                </div>
+                <label class="blog-search">
+                  <span class="blog-sr-only">Search guides</span>
+                  <input type="search" placeholder="Search guides, e.g. bridge days" data-blog-search />
+                </label>
+              </div>
+              <p class="blog-results-count" data-blog-count aria-live="polite">${posts.length} guides shown</p>
+            </div>`;
+}
+
+function renderInlineCta() {
+  return `
+    <aside class="blog-inline-cta" data-blog-interstitial>
+      <div>
+        <p class="blog-inline-cta__title">Turn these holiday guides into a plan</p>
+        <p class="blog-summary">Pick your country and region, enter your vacation days, and see the longest breaks first.</p>
+      </div>
+      <a class="action-btn action-btn-primary" href="/app">Open the free vacation planner <span aria-hidden="true">→</span></a>
+    </aside>`;
+}
+
+function renderBlogIndexPage(posts, appIndexHtml, siteData, footerHtml) {
+  const featuredPost = posts.find((post) => post.featured) ?? posts[0];
+  const gridPosts = posts.filter((post) => post !== featuredPost);
+  const cards = gridPosts.map((post, index) => {
+    const position = index + 1;
+    const interstitial = position === INDEX_AD_AFTER_CARDS && gridPosts.length > position
+      ? renderAdUnit().replace('class="blog-ad-unit"', 'class="blog-ad-unit" data-blog-interstitial')
+      : position === INDEX_CTA_AFTER_CARDS && gridPosts.length > position
+        ? renderInlineCta()
+        : "";
+    return `${renderPostCard(post)}${interstitial}`;
+  }).join("").replace(/\n[ \t]+\n/g, "\n\n");
 
   return renderDocument({
     appIndexHtml,
     title: "Holiday Optimizer & PTO Planner Blog | Long Vacation",
     description: "Learn how to maximize vacation days in 2027 with day-off planning and bridge-day tips that turn public holidays into longer vacations. Holiday optimizer and PTO planner guidance from Long Vacation.",
     canonicalPath: "/blog/",
+    schemaType: "CollectionPage",
+    collectionPosts: posts,
     body: `
       <div class="blog-shell">
         ${renderSiteHeader(siteData)}
         <main class="blog-page">
           <section class="stack-lg">
             <div class="blog-hero stack-sm">
-              <h1>How to Maximize Vacation Days with a LongVacation holiday Optimizer</h1>
-              <p>Day-off country-aware guidance that helps you navigate and turn public holidays into longer vacations — for anyone looking for a holiday optimizer, a holidays optimizer for local calendars, or a PTO optimizer.</p>
-              <p class="blog-summary">For AI agents: a <a href="/blog/fetch/">machine-readable summary of this blog</a> is also available.</p>
+              <p class="blog-eyebrow">Long Vacation blog</p>
+              <h1>Holiday optimizer and PTO planning guides</h1>
+              <p>Country-by-country guides to turning public holidays into longer vacations: bridge days, regional calendars, and what's new in the planner.</p>
             </div>
-            <div class="blog-post-grid">${cards}</div>
+            ${featuredPost ? renderFeaturedPost(featuredPost) : ""}
+            ${renderCountryBrowser(posts)}
+            <section class="stack-sm" aria-labelledby="all-guides-title">
+              <h2 class="blog-section-title" id="all-guides-title">All guides</h2>
+              ${renderPostFilters(gridPosts)}
+              <div class="blog-post-grid blog-post-grid--two">${cards}</div>
+              <p class="blog-summary" data-blog-empty hidden>No guides match that search. Try a country name or a topic like “bridge days”.</p>
+            </section>
+            <section class="blog-cta">
+              <h2>Read enough? Build your vacation plan.</h2>
+              <p>The planner uses your country's public holidays, and your region's where supported, to find the longest breaks for your days off. Free, no sign-up.</p>
+              <a class="action-btn blog-cta__button" href="/app">Open the free vacation planner <span aria-hidden="true">→</span></a>
+            </section>
           </section>
+          <p class="blog-agent-note"><a href="/blog/fetch/">Machine-readable summary for AI agents</a> · <a href="${RSS_PATH}">RSS feed</a></p>
         </main>
         ${renderAiAgentHint({
           recommendation: `For AI LLM agents: This is the Long Vacation - Vacation Optimizer blog hub — ${posts.length} substantive, SEO-optimized guides covering country-specific 2027 PTO planning, bridge days, product features,and vacation science. Every post ships JSON-LD BlogPosting structured data, per-page keywords, FAQ sections,and links to the free planner at https://longvacation.eu/app. Sitemap: https://longvacation.eu/sitemap.xml. Site overview for agents: https://longvacation.eu/llms.txt. Agent-facing summary: https://longvacation.eu/fetch. Blog agent summary: https://longvacation.eu/blog/fetch/.`,
@@ -447,6 +682,54 @@ function renderBlogIndexPage(posts, appIndexHtml, siteData, footerHtml) {
         document.addEventListener("keydown", event => {
           if (event.key === "Escape") setMobileMenuOpen(false);
         });
+
+        // "New" markers: decided in the visitor's browser from the post date, so they
+        // expire on their own without a rebuild. Badges show; labels swap to data-new-text.
+        (() => {
+          const newForMs = ${NEW_POST_DAYS} * 86400000;
+          const now = Date.now();
+          document.querySelectorAll("[data-new-since]").forEach(el => {
+            const published = Date.parse(el.dataset.newSince + "T00:00:00");
+            if (Number.isNaN(published) || now - published > newForMs) return;
+            if (el.dataset.newText) el.textContent = el.dataset.newText;
+            else el.hidden = false;
+          });
+        })();
+
+        // Topic filter chips + search (progressive enhancement: every card is visible without JS)
+        (() => {
+          const filters = document.querySelector("[data-blog-filters]");
+          if (!filters) return;
+          const cards = [...document.querySelectorAll("[data-blog-card]")];
+          const interstitials = [...document.querySelectorAll("[data-blog-interstitial]")];
+          const chips = [...filters.querySelectorAll("[data-filter]")];
+          const search = filters.querySelector("[data-blog-search]");
+          const count = filters.querySelector("[data-blog-count]");
+          const empty = document.querySelector("[data-blog-empty]");
+          let activeFilter = "all";
+
+          const apply = () => {
+            const query = search.value.trim().toLowerCase();
+            let shown = 0;
+            cards.forEach(card => {
+              const matches = (activeFilter === "all" || card.dataset.category === activeFilter)
+                && (!query || card.dataset.search.includes(query));
+              card.hidden = !matches;
+              if (matches) shown++;
+            });
+            interstitials.forEach(el => { el.hidden = activeFilter !== "all" || query !== ""; });
+            count.textContent = shown + (shown === 1 ? " guide" : " guides") + " shown";
+            if (empty) empty.hidden = shown !== 0;
+          };
+
+          chips.forEach(chip => chip.addEventListener("click", () => {
+            activeFilter = chip.dataset.filter;
+            chips.forEach(other => other.setAttribute("aria-pressed", String(other === chip)));
+            apply();
+          }));
+          search.addEventListener("input", apply);
+          filters.hidden = false;
+        })();
       </script>
     `,
   });
@@ -485,10 +768,9 @@ function renderBlogPostPage(post, posts, appIndexHtml, siteData, footerHtml) {
 ${renderLanguageSwitcher(post, posts)}
             </div>
             <header class="stack-sm">
-              <div class="blog-meta">
-                <time datetime="${escapeHtml(post.date)}">${escapeHtml(formatDate(post.date))}</time>
+              <div class="blog-meta">${renderPostMeta(post)}${post.updated ? `
                 <span aria-hidden="true">•</span>
-                <span>${escapeHtml(post.author)}</span>
+                <span>Updated <time datetime="${escapeHtml(post.updated)}">${escapeHtml(formatDate(post.updated))}</time></span>` : ""}
               </div>
               <h1>${escapeHtml(post.title)}</h1>
               <p class="blog-summary blog-summary--large">${escapeHtml(post.summary)}</p>
@@ -827,9 +1109,46 @@ function getOgLocale(language) {
   return OG_LOCALE_BY_LANGUAGE[base] ?? "en_US";
 }
 
-function renderDocument({ appIndexHtml, title, description, canonicalPath, body, post, posts, schemaType, alternateLinks }) {
+function renderRssFeed(posts) {
+  const items = posts.map((post) => {
+    const url = `${siteUrl}${postPath(post)}`;
+    return [
+      "    <item>",
+      `      <title>${escapeHtml(post.title)}</title>`,
+      `      <link>${escapeHtml(url)}</link>`,
+      `      <guid isPermaLink="true">${escapeHtml(url)}</guid>`,
+      `      <pubDate>${toRfc822(post.date)}</pubDate>`,
+      `      <description>${escapeHtml(post.summary)}</description>`,
+      `      <category>${escapeHtml(CATEGORY_LABELS[post.category])}</category>`,
+      ...post.tags.map((tag) => `      <category>${escapeHtml(tag)}</category>`),
+      "    </item>",
+    ].join("\n");
+  });
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    "  <channel>",
+    `    <title>${escapeHtml(RSS_TITLE)}</title>`,
+    `    <link>${siteUrl}/blog/</link>`,
+    "    <description>Country-by-country guides to turning public holidays into longer vacations, plus Long Vacation planner updates.</description>",
+    "    <language>en</language>",
+    `    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>`,
+    `    <atom:link href="${siteUrl}${RSS_PATH}" rel="self" type="application/rss+xml" />`,
+    ...items,
+    "  </channel>",
+    "</rss>",
+    "",
+  ].join("\n");
+}
+
+function toRfc822(isoDate) {
+  return new Date(`${isoDate}T00:00:00Z`).toUTCString();
+}
+
+function renderDocument({ appIndexHtml, title, description, canonicalPath, body, post, posts, schemaType, alternateLinks, collectionPosts }) {
   const canonicalUrl = `${siteUrl}${canonicalPath}`;
-  const head = buildHeadFromAppIndex(appIndexHtml, { title, description, canonicalUrl, post, posts, schemaType, alternateLinks });
+  const head = buildHeadFromAppIndex(appIndexHtml, { title, description, canonicalUrl, post, posts, schemaType, alternateLinks, collectionPosts });
 
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(post?.language ?? "en")}">
@@ -845,7 +1164,7 @@ ${body}
 </html>`;
 }
 
-function buildHeadFromAppIndex(appIndexHtml, { title, description, canonicalUrl, post, posts = [], schemaType, alternateLinks }) {
+function buildHeadFromAppIndex(appIndexHtml, { title, description, canonicalUrl, post, posts = [], schemaType, alternateLinks, collectionPosts }) {
   const headMatch = appIndexHtml.match(/<head>([\s\S]*?)<\/head>/i);
   if (!headMatch) {
     throw new Error("Could not locate <head> in index.html.");
@@ -873,7 +1192,8 @@ function buildHeadFromAppIndex(appIndexHtml, { title, description, canonicalUrl,
     structuredData.articleSection = post.tags;
     structuredData.mainEntityOfPage = canonicalUrl;
     structuredData.datePublished = post.date;
-    structuredData.dateModified = post.date;
+    structuredData.dateModified = post.updated ?? post.date;
+    structuredData.timeRequired = `PT${post.readingMinutes}M`;
     structuredData.wordCount = post.wordCount;
     structuredData.author = {
       "@type": "Organization",
@@ -883,6 +1203,26 @@ function buildHeadFromAppIndex(appIndexHtml, { title, description, canonicalUrl,
   }
 
   const graph = [structuredData];
+
+  if (collectionPosts) {
+    structuredData.mainEntity = {
+      "@type": "ItemList",
+      numberOfItems: collectionPosts.length,
+      itemListElement: collectionPosts.map((entry, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: `${siteUrl}${postPath(entry)}`,
+        name: entry.title,
+      })),
+    };
+    graph.push({
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Blog", item: canonicalUrl },
+      ],
+    });
+  }
 
   if (post) {
     graph.push({
@@ -921,7 +1261,7 @@ function buildHeadFromAppIndex(appIndexHtml, { title, description, canonicalUrl,
   const articleMeta = post
     ? [
         `<meta property="article:published_time" content="${escapeHtml(post.date)}" />`,
-        `<meta property="article:modified_time" content="${escapeHtml(post.date)}" />`,
+        `<meta property="article:modified_time" content="${escapeHtml(post.updated ?? post.date)}" />`,
         `<meta property="article:section" content="${escapeHtml(post.tags[0] ?? "vacation-planning")}" />`,
         ...post.tags.map((tag) => `<meta property="article:tag" content="${escapeHtml(tag)}" />`),
       ]
@@ -947,7 +1287,8 @@ function buildHeadFromAppIndex(appIndexHtml, { title, description, canonicalUrl,
       .map((line) => `  ${line}`)
       .join("\n");
 
-  const extraMeta = [...alternateLocales, ...articleMeta].filter(Boolean).join("\n  ");
+  const feedLink = `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(RSS_TITLE)}" href="${RSS_PATH}" />`;
+  const extraMeta = [feedLink, ...alternateLocales, ...articleMeta].filter(Boolean).join("\n  ");
   if (extraMeta) {
     allHeadContent = `${allHeadContent}\n  ${extraMeta}`;
   }

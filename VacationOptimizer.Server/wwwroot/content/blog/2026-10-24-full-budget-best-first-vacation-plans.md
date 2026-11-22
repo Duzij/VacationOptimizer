@@ -3,6 +3,7 @@ title: "Better Vacation Plans: Use Your Allowance and See the Best Option First"
 date: 2026-10-24
 author: "Team"
 slug: "full-budget-best-first-vacation-plans"
+category: feature
 summary: "The planner now makes better use of your vacation allowance, handles monthly caps more flexibly, and puts the suggestions with the most days off first."
 tags: [feature, vacation-planning, pto]
 content: |
