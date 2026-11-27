@@ -293,14 +293,53 @@ describe("App loading state", () => {
       expect(window.location.pathname).toBe("/app");
     });
 
+    // No calendar is shown because there is no saved data for the target year,
+    // but the token is preserved so the connection applies once the user
+    // switches to the matching year or optimizes for it.
     expect(screen.queryByText(/Connected to/i)).toBeNull();
     expect(screen.queryByRole("button", { name: "Disconnect" })).toBeNull();
     expect(window.localStorage.getItem("vacationOptimizer.v2.connectedToken")).toBe("same-seed");
     expect(window.localStorage.getItem("vacationOptimizer.v2.connectedCalendarName")).toBe("SomeoneElse");
     expect(window.localStorage.getItem("vacationOptimizer.v2.connectedCalendarYear")).toBe(String(Number(defaultYear) + 1));
-    expect(window.location.search).toContain("connectedToken=same-seed");
-    expect(window.location.search).toContain("connectedCalendarName=SomeoneElse");
-    expect(window.location.search).toContain(`connectedCalendarYear=${Number(defaultYear) + 1}`);
+    // The redirect now carries ?year= for the connected calendar year so the
+    // planner loads the right year-scoped data; connected params are added to
+    // the URL only after an optimization runs.
+    expect(window.location.search).toContain(`year=${Number(defaultYear) + 1}`);
+  });
+
+  it("connects without year mismatch when saved data exists for the same non-default year", async () => {
+    const targetYear = getDefaultYear() + 1;
+    const yearScopedRequest = { ...createSavedRequest(), year: targetYear, country: "DE", stateCode: "DE-BY" };
+    mutateAsync.mockResolvedValue(createSavedResult("de-seed"));
+
+    window.localStorage.setItem(
+      `vacationOptimizer.v2.savedRequest.${targetYear}`,
+      JSON.stringify(yearScopedRequest),
+    );
+    window.localStorage.setItem(
+      `vacationOptimizer.v2.savedResult.${targetYear}`,
+      JSON.stringify(createSavedResult("de-seed")),
+    );
+    // Connect link from an earlier session, same year but originally a different country
+    window.history.replaceState(
+      {},
+      "",
+      `/connect?token=old-partner-seed&connectedCalendarName=OldFriend&connectedCalendarYear=${targetYear}`,
+    );
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(window.location.pathname).toBe("/app");
+    });
+
+    // The year forwarded on the redirect matches the stored data's year, so
+    // no year mismatch should occur.
+    expect(screen.queryByText(/different year/i)).toBeNull();
+    expect(screen.queryByText(/disconnected/i)).toBeNull();
+    expect(window.localStorage.getItem("vacationOptimizer.v2.connectedToken")).toBe("old-partner-seed");
+    expect(window.localStorage.getItem("vacationOptimizer.v2.connectedCalendarYear")).toBe(String(targetYear));
+    expect(window.location.search).toContain(`year=${targetYear}`);
   });
 
   it("disconnects when the user later changes the planner year into a mismatch", async () => {

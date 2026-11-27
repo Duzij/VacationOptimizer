@@ -230,7 +230,7 @@ function PlannerPage() {
     && parsedConnectedCalendarYear !== null
     && parsedConnectedCalendarYear !== Number(activeRequest.year),
   );
-  const isConnectedCalendarApplied = Boolean(connectedToken) && !hasConnectedYearMismatch;
+  const isConnectedCalendarApplied = Boolean(connectedToken) && Boolean(activeRequest) && !hasConnectedYearMismatch;
   const normalizedPlannerSeed = typeof result?.plannerSeed === "string"
     && result.plannerSeed.trim()
     && result.plannerSeed.trim().toLowerCase() !== "undefined"

@@ -17,7 +17,13 @@ export default function ConnectRedirect() {
       markConnectRedirected();
     }
 
-    navigate("/app", { replace: true, state: { fromConnect: true } });
+    // Forward the connected calendar year so the planner loads the matching
+    // year-scoped request; without this, the default year may differ and the
+    // year-mismatch guard falsely rejects the connection.
+    const redirectSearch = connectedCalendarYear
+      ? `?year=${encodeURIComponent(connectedCalendarYear)}`
+      : "";
+    navigate(`/app${redirectSearch}`, { replace: true, state: { fromConnect: true } });
   }, [navigate, searchParams]);
 
   return (

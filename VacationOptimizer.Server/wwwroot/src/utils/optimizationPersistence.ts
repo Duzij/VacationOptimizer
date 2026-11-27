@@ -366,6 +366,8 @@ export function getInitialOptimizationState() {
     initialConnectedToken: connectedCalendar.connectedToken,
     initialConnectedCalendarName: connectedCalendar.connectedCalendarName,
     initialConnectedCalendarYear: connectedCalendar.connectedCalendarYear,
-    hasStoredPlannerState: Boolean(initialRequest || cachedRequest || cachedResult),
+    hasStoredPlannerState: Boolean(initialRequest || cachedRequest || cachedResult)
+      || hasYearScopedStorageData(savedRequestStorageKey)
+      || hasYearScopedStorageData(savedResultStorageKey),
   };
 }
