@@ -56,7 +56,6 @@ public static class SpainSeedData
         new Holiday { Id = 2, CountryId = Country.Id, StateId = null, Date = new DateOnly(2026, 1, 6), Name = "Epiphany" },
         new Holiday { Id = 3, CountryId = Country.Id, StateId = null, Date = new DateOnly(2026, 4, 3), Name = "Good Friday" },
         new Holiday { Id = 4, CountryId = Country.Id, StateId = null, Date = new DateOnly(2026, 5, 1), Name = "Labour Day" },
-        new Holiday { Id = 5, CountryId = Country.Id, StateId = null, Date = new DateOnly(2026, 8, 15), Name = "Assumption of Mary" },
         new Holiday { Id = 6, CountryId = Country.Id, StateId = null, Date = new DateOnly(2026, 10, 12), Name = "National Day of Spain" },
         new Holiday { Id = 7, CountryId = Country.Id, StateId = null, Date = new DateOnly(2026, 12, 8), Name = "Feast of the Immaculate Conception" },
         new Holiday { Id = 8, CountryId = Country.Id, StateId = null, Date = new DateOnly(2026, 12, 25), Name = "Christmas" },
@@ -144,7 +143,7 @@ public static class SpainSeedData
         // 2027 Madrid holidays
         new Holiday { Id = 70, CountryId = Country.Id, StateId = CommunityOfMadridStateId, Date = new DateOnly(2027, 3, 25), Name = "Maundy Thursday" },
         new Holiday { Id = 71, CountryId = Country.Id, StateId = CommunityOfMadridStateId, Date = new DateOnly(2027, 5, 3), Name = "Revuelta" },
-        new Holiday { Id = 72, CountryId = Country.Id, StateId = null, Date = new DateOnly(2027, 8, 16), Name = "Assumption of Mary" },
+        new Holiday { Id = 72, CountryId = Country.Id, StateId = null, Date = new DateOnly(2027, 8, 16), Name = "Assumption of Mary / La Asunción" },
         new Holiday { Id = 73, CountryId = Country.Id, StateId = MadridCityStateId, Date = new DateOnly(2027, 5, 15), Name = "San Isidro" },
         new Holiday { Id = 74, CountryId = Country.Id, StateId = MadridCityStateId, Date = new DateOnly(2027, 11, 9), Name = "Virgin of Almudena" },
     };
