@@ -143,7 +143,7 @@ public static class SpainSeedData
         // 2027 Madrid holidays
         new Holiday { Id = 70, CountryId = Country.Id, StateId = CommunityOfMadridStateId, Date = new DateOnly(2027, 3, 25), Name = "Maundy Thursday" },
         new Holiday { Id = 71, CountryId = Country.Id, StateId = CommunityOfMadridStateId, Date = new DateOnly(2027, 5, 3), Name = "Revuelta" },
-        new Holiday { Id = 72, CountryId = Country.Id, StateId = null, Date = new DateOnly(2027, 8, 16), Name = "Assumption of Mary / La Asunción" },
+        new Holiday { Id = 72, CountryId = Country.Id, StateId = MadridCityStateId, Date = new DateOnly(2027, 8, 16), Name = "Assumption of Mary / La Asunción" },
         new Holiday { Id = 73, CountryId = Country.Id, StateId = MadridCityStateId, Date = new DateOnly(2027, 5, 15), Name = "San Isidro" },
         new Holiday { Id = 74, CountryId = Country.Id, StateId = MadridCityStateId, Date = new DateOnly(2027, 11, 9), Name = "Virgin of Almudena" },
     };
