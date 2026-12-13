@@ -1,6 +1,29 @@
 {
   "posts": [
     {
+      "title": "How to Maximize Vacation Days in Sweden in 2027 (The Klämdagar Guide)",
+      "date": "2026-12-22",
+      "author": "Team",
+      "slug": "maximize-your-vacation-days-in-sweden-in-2027",
+      "language": "en",
+      "summary": "Sweden has 13 official public holidays in 2027, plus three de facto days off. Five well-placed klämdagar can become 23 days off — here are the dates worth booking.",
+      "tags": [
+        "sweden",
+        "vacation-planning",
+        "pto",
+        "klämdagar",
+        "bridge-days",
+        "public-holidays",
+        "2027"
+      ],
+      "category": "country-guide",
+      "countryCode": "SE",
+      "isFeatured": false,
+      "wordCount": 1372,
+      "readingMinutes": 6,
+      "countryName": "Sweden"
+    },
+    {
       "title": "Maximize Your Annual Leave in the UK in 2027",
       "date": "2026-12-15",
       "author": "Team",
@@ -19,7 +42,7 @@
       ],
       "category": "country-guide",
       "countryCode": "GB",
-      "featured": true,
+      "isFeatured": true,
       "wordCount": 660,
       "readingMinutes": 3,
       "countryName": "United Kingdom"
@@ -42,7 +65,7 @@
       ],
       "category": "country-guide",
       "countryCode": "FR",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 1405,
       "readingMinutes": 6,
       "countryName": "France"
@@ -65,7 +88,7 @@
       ],
       "category": "country-guide",
       "countryCode": "IT",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 1233,
       "readingMinutes": 6,
       "countryName": "Italy"
@@ -86,7 +109,7 @@
         "2027"
       ],
       "category": "review",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 2006,
       "readingMinutes": 9
     },
@@ -107,7 +130,7 @@
       ],
       "category": "country-guide",
       "countryCode": "DE",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 208,
       "readingMinutes": 1,
       "countryName": "Germany"
@@ -129,7 +152,7 @@
       ],
       "category": "country-guide",
       "countryCode": "CA",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 239,
       "readingMinutes": 1,
       "countryName": "Canada"
@@ -147,7 +170,7 @@
         "pto"
       ],
       "category": "feature",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 310,
       "readingMinutes": 1
     },
@@ -167,7 +190,7 @@
       ],
       "category": "travel",
       "countryCode": "US",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 463,
       "readingMinutes": 2,
       "countryName": "United States"
@@ -185,7 +208,7 @@
         "pto"
       ],
       "category": "feature",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 260,
       "readingMinutes": 1
     },
@@ -207,7 +230,7 @@
       ],
       "category": "country-guide",
       "countryCode": "IN",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 633,
       "readingMinutes": 3,
       "countryName": "India"
@@ -227,7 +250,7 @@
         "well-being"
       ],
       "category": "science",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 474,
       "readingMinutes": 2
     },
@@ -247,7 +270,7 @@
       ],
       "category": "country-guide",
       "countryCode": "AU",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 899,
       "readingMinutes": 4,
       "countryName": "Australia"
@@ -268,7 +291,7 @@
       ],
       "category": "country-guide",
       "countryCode": "NL",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 653,
       "readingMinutes": 3,
       "countryName": "Netherlands"
@@ -286,7 +309,7 @@
         "pto"
       ],
       "category": "feature",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 610,
       "readingMinutes": 3
     },
@@ -303,7 +326,7 @@
         "pto"
       ],
       "category": "feature",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 441,
       "readingMinutes": 2
     },
@@ -323,7 +346,7 @@
       ],
       "category": "country-guide",
       "countryCode": "ID",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 448,
       "readingMinutes": 2,
       "countryName": "Indonesia"
@@ -344,7 +367,7 @@
       ],
       "category": "country-guide",
       "countryCode": "ES",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 749,
       "readingMinutes": 3,
       "countryName": "Spain"
@@ -364,7 +387,7 @@
         "productivity"
       ],
       "category": "science",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 375,
       "readingMinutes": 2
     },
@@ -385,7 +408,7 @@
       ],
       "category": "country-guide",
       "countryCode": "US",
-      "featured": false,
+      "isFeatured": false,
       "wordCount": 830,
       "readingMinutes": 4,
       "countryName": "United States"

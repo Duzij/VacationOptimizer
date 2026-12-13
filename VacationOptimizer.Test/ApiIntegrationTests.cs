@@ -828,7 +828,7 @@ public class ApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var client = _factory.CreateClient();
 
-        var response = await client.GetAsync("/api/vacations/showcase?country=XX&year=2026&vacationDays=25");
+        var response = await client.GetAsync("/api/vacations/showcase?country=XX&year=2027&vacationDays=25");
 
         response.EnsureSuccessStatusCode();
         var totalDaysOff = await response.Content.ReadFromJsonAsync<int>();
@@ -872,7 +872,7 @@ public class ApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var client = _factory.CreateClient();
 
-        var response = await client.GetAsync("/api/vacations/showcase?country=CA&year=2026&vacationDays=25");
+        var response = await client.GetAsync("/api/vacations/showcase?country=CA&year=2027&vacationDays=25");
 
         response.EnsureSuccessStatusCode();
         var totalDaysOff = await response.Content.ReadFromJsonAsync<int>();
@@ -896,7 +896,7 @@ public class ApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var client = _factory.CreateClient();
 
-        var response = await client.GetAsync("/api/vacations/showcase?country=IN&year=2026&vacationDays=25");
+        var response = await client.GetAsync("/api/vacations/showcase?country=IN&year=2027&vacationDays=25");
 
         response.EnsureSuccessStatusCode();
         var totalDaysOff = await response.Content.ReadFromJsonAsync<int>();
@@ -914,7 +914,7 @@ public class ApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
 
         foreach (var country in countries)
         {
-            var response = await client.GetAsync($"/api/vacations/showcase?country={country.Code}&year=2026&vacationDays=25");
+            var response = await client.GetAsync($"/api/vacations/showcase?country={country.Code}&year=2027&vacationDays=25");
             var body = await response.Content.ReadAsStringAsync();
 
             Assert.True(
@@ -945,7 +945,7 @@ public class ApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var client = _factory.CreateClient();
 
-        var response = await client.GetAsync("/api/vacations/showcase?country=CH&year=2026&vacationDays=25");
+        var response = await client.GetAsync("/api/vacations/showcase?country=CH&year=2027&vacationDays=25");
 
         response.EnsureSuccessStatusCode();
         var totalDaysOff = await response.Content.ReadFromJsonAsync<int>();

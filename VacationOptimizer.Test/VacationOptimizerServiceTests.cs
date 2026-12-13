@@ -902,7 +902,9 @@ public class VacationOptimizerServiceTests
 
     private static string TamperToken(string token)
     {
-        var replacement = token[^1] == 'A' ? 'B' : 'A';
-        return token[..^1] + replacement;
+        var segments = token.Split('.');
+        var signature = segments[1];
+        var replacement = signature[0] == 'A' ? 'B' : 'A';
+        return $"{segments[0]}.{replacement}{signature[1..]}";
     }
 }

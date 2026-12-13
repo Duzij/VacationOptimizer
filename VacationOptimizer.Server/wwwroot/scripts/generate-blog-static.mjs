@@ -41,8 +41,9 @@ const OG_LOCALE_BY_LANGUAGE = {
   it: "it_IT",
   nl: "nl_NL",
   pt: "pt_PT",
+  sv: "sv_SE",
 };
-const FAQ_HEADING_PATTERN = /<h2[^>]*>\s*(?:Frequently asked questions|Pertanyaan umum|Preguntas frecuentes|Häufige Fragen|Häufig gestellte Fragen|Veelgestelde vragen|Questions fréquentes|Domande frequenti|Perguntas frequentes)\s*<\/h2>/i;
+const FAQ_HEADING_PATTERN = /<h2[^>]*>\s*(?:Frequently asked questions|Pertanyaan umum|Preguntas frecuentes|Häufige Fragen|Häufig gestellte Fragen|Veelgestelde vragen|Questions fréquentes|Domande frequenti|Perguntas frequentes|Vanliga frågor)\s*<\/h2>/i;
 const markdown = new MarkdownIt({
   html: false,
   linkify: true,
@@ -257,7 +258,7 @@ async function loadBlogPostFromFile(fileName) {
     tags: requireStringArray(data.tags, "tags", fileName),
     category: normalizeCategory(data.category, fileName),
     countryCode: normalizeCountryCode(data.countryCode, fileName),
-    featured: normalizeBoolean(data.featured, "featured", fileName),
+    isFeatured: normalizeIsFeatured(data, fileName),
     updated: data.updated === undefined || data.updated === null || data.updated === ""
       ? undefined
       : normalizeDate(data.updated, fileName),
@@ -280,6 +281,13 @@ function normalizeCountryCode(value, fileName) {
     throw new Error(`Blog post ${fileName} must use a two-letter ISO country code for "countryCode".`);
   }
   return code;
+}
+
+function normalizeIsFeatured(data, fileName) {
+  if (data.featured !== undefined) {
+    throw new Error(`Blog post ${fileName} uses "featured"; rename it to "isFeatured".`);
+  }
+  return normalizeBoolean(data.isFeatured, "isFeatured", fileName);
 }
 
 function normalizeBoolean(value, fieldName, fileName) {
@@ -316,6 +324,17 @@ function getCountryName(countryCode) {
 
 function validateBlogPosts(posts) {
   const postsBySlug = new Map();
+
+  // The blog index hero shows exactly one post: the one marked isFeatured,
+  // or the latest post when none is marked.
+  const featuredPosts = posts.filter((post) => post.isFeatured);
+  if (featuredPosts.length > 1) {
+    throw new Error(`Only one blog post can set "isFeatured: true"; found ${featuredPosts.length}: ${featuredPosts.map((post) => post.slug).join(", ")}.`);
+  }
+  const [featuredPost] = featuredPosts;
+  if (featuredPost && (featuredPost.translationOf || !isEnglishLanguage(featuredPost.language))) {
+    throw new Error(`Blog post ${featuredPost.slug} cannot set "isFeatured": only English source posts appear on the blog index.`);
+  }
 
   for (const post of posts) {
     if (postsBySlug.has(post.slug)) {
@@ -601,7 +620,7 @@ function renderInlineCta() {
 }
 
 function renderBlogIndexPage(posts, appIndexHtml, siteData, footerHtml) {
-  const featuredPost = posts.find((post) => post.featured) ?? posts[0];
+  const featuredPost = posts.find((post) => post.isFeatured) ?? posts[0];
   const gridPosts = posts.filter((post) => post !== featuredPost);
   const cards = gridPosts.map((post, index) => {
     const position = index + 1;
